@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpotiClone • Signup Confirmed</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="thrivestack.development.min.js" api-key="Xj4t169O/TzmOdqGhZfq4sNggN/2SuQYu4kX7gaZ+W8=" 
+    source="marketing,product">
+    </script>
+    <script src="https://cdn.amplitude.com/script/c0ebb0676c09983f8c2dc8153226e5b0.js"></script><script>window.amplitude.add(window.sessionReplay.plugin({sampleRate: 1}));window.amplitude.init('c0ebb0676c09983f8c2dc8153226e5b0', {"fetchRemoteConfig":true,"autocapture":true});</script>
+    <link rel="stylesheet" href="css/styles.css" />
+    <style>
+      .confirm-wrap { max-width: 640px; margin: 72px auto; padding: 24px; background: #0f1116; border: 1px solid #1d2230; border-radius: 12px; text-align: center; }
+      .confirm-wrap h1 { margin: 0 0 12px; font-size: 28px; }
+      .confirm-wrap p { color: #98a2b3; }
+      .btn.primary { display: inline-block; margin-top: 24px; padding: 10px 16px; border: 0; border-radius: 8px; background: #1db954; color: #0b0d12; font-weight: 600; cursor: pointer; text-decoration: none; }
+    </style>
+    <script src="https://cdn.amplitude.com/libs/analytics-browser-2.11.1-min.js.gz"></script><script src="https://cdn.amplitude.com/libs/plugin-session-replay-browser-1.8.0-min.js.gz"></script><script>window.amplitude.add(window.sessionReplay.plugin({sampleRate: 1}));window.amplitude.init('c0ebb0676c09983f8c2dc8153226e5b0', {"autocapture":{"elementInteractions":true}});</script>
+  </head>
+  <body data-page="signup-confirmation">
+    <aside class="sidebar">
+      <div class="brand">SpotiClone</div>
+      <nav class="nav">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="artists.html">Artists</a>
+        <a class="nav-link" href="albums.html">Albums</a>
+        <a class="nav-link" href="playlists.html">Playlists</a>
+        <a class="nav-link" href="search.html">Search</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="page-title">Welcome!</div>
+      </header>
+
+      <section class="section">
+        <div class="confirm-wrap">
+          <h1>Thanks for signing up 🎉</h1>
+          <p>You're all set. We just created your account.</p>
+          <a class="btn primary" href="index.html">Go to Home</a>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (function(){
+        function parseParams(){
+          const p = new URLSearchParams(location.search);
+          return {
+            user_email: p.get('user_email') || 'john.doe@acme.xyz',
+            user_name: p.get('user_name') || 'John Doe',
+            utm_campaign: p.get('utm_campaign') || 'customer_success',
+            utm_medium: p.get('utm_medium') || 'referral',
+            utm_source: p.get('utm_source') || 'twitter',
+            utm_term: p.get('utm_term') || 'free_trial'
+          };
+        }
+
+        function getUserId(){
+          try {
+            const stored = localStorage.getItem('demo_user_id');
+            if (stored) return stored;
+            const id = crypto.randomUUID();
+            localStorage.setItem('demo_user_id', id);
+            return id;
+          } catch { return '18f716ac-37a4-464f-adb7-3cc30032308c'; }
+        }
+
+        function markSignedUp(){
+          try {
+            localStorage.setItem('demo_user_signed_up', 'true');
+          } catch {}
+        }
+
+        function send(){
+          const props = parseParams();
+          const payload = [{
+            event_name: 'signed_up',
+            properties: props,
+            user_id: getUserId(),
+            timestamp: new Date().toISOString()
+          }];
+
+          // Support both thriveStack and thrivestack globals; queue if not ready yet
+          const trySend = () => {
+            try {
+              if (window.thriveStack && typeof window.thriveStack.track === 'function') {
+                window.thriveStack.track(payload);
+                return true;
+              }
+              if (window.thrivestack && typeof window.thrivestack.track === 'function') {
+                window.thrivestack.track('signed_up', { ...props, user_id: payload[0].user_id, timestamp: payload[0].timestamp });
+                return true;
+              }
+            } catch {}
+            return false;
+          };
+
+          if (!trySend()) {
+            const iv = setInterval(() => { if (trySend()) clearInterval(iv); }, 150);
+            setTimeout(() => clearInterval(iv), 8000);
+          }
+          
+          // Mark user as signed up
+          markSignedUp();
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', send);
+        } else {
+          send();
+        }
+      })();
+    </script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
+
+

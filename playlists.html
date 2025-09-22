@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpotiClone • Playlists</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="thrivestack.development.min.js" api-key="Xj4t169O/TzmOdqGhZfq4sNggN/2SuQYu4kX7gaZ+W8=" 
+    source="marketing,product">
+    </script>
+    </script>
+    <script>
+      // Signup gate - redirect to signup if user hasn't signed up
+      (function(){
+        try {
+          const hasSignedUp = localStorage.getItem('demo_user_signed_up');
+          if (!hasSignedUp && !location.pathname.includes('signup')) {
+            location.href = 'signup.html' + location.search;
+          }
+        } catch {}
+      })();
+    </script>
+    <link rel="stylesheet" href="css/styles.css" />
+    <script src="https://cdn.amplitude.com/script/c0ebb0676c09983f8c2dc8153226e5b0.js"></script><script>window.amplitude.add(window.sessionReplay.plugin({sampleRate: 1}));window.amplitude.init('c0ebb0676c09983f8c2dc8153226e5b0', {"fetchRemoteConfig":true,"autocapture":true});</script>
+  </head>
+  <body data-page="playlists">
+    <aside class="sidebar">
+      <div class="brand">SpotiClone</div>
+      <nav class="nav">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="artists.html">Artists</a>
+        <a class="nav-link" href="albums.html">Albums</a>
+        <a class="nav-link active" href="playlists.html">Playlists</a>
+        <a class="nav-link" href="search.html">Search</a>
+        <a class="nav-link" href="signup.html">Sign Up</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="page-title">Playlists</div>
+      </header>
+
+      <section class="section">
+        <div id="playlists-grid" class="card-grid"></div>
+      </section>
+    </main>
+
+    <div class="player" id="player">
+      <div class="player-left">
+        <img id="player-cover" class="player-cover" src="" alt="cover" />
+        <div class="player-meta">
+          <div id="player-title" class="player-title">—</div>
+          <div id="player-artist" class="player-artist">—</div>
+        </div>
+      </div>
+      <div class="player-center">
+        <div class="player-controls">
+          <button id="player-prev" class="icon-btn" aria-label="Previous">⏮️</button>
+          <button id="player-play" class="icon-btn primary" aria-label="Play/Pause">▶️</button>
+          <button id="player-next" class="icon-btn" aria-label="Next">⏭️</button>
+        </div>
+        <div class="player-progress">
+          <span id="player-current" class="time">0:00</span>
+          <input id="player-seek" type="range" min="0" max="100" value="0" />
+          <span id="player-duration" class="time">0:00</span>
+        </div>
+      </div>
+      <div class="player-right">
+        <span class="vol-label">🔊</span>
+        <input id="player-volume" type="range" min="0" max="1" step="0.01" value="0.8" />
+      </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

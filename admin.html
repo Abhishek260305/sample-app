@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpotiClone • IP Analytics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .admin-container { max-width: 1200px; margin: 40px auto; padding: 24px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+        .stat-card { background: #0f1116; border: 1px solid #1d2230; border-radius: 12px; padding: 20px; text-align: center; }
+        .stat-number { font-size: 32px; font-weight: 700; color: #1db954; margin-bottom: 8px; }
+        .stat-label { color: #98a2b3; font-size: 14px; }
+        .data-section { background: #0f1116; border: 1px solid #1d2230; border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+        .data-section h3 { margin: 0 0 16px; color: #e6e7eb; }
+        .ip-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+        .ip-item { background: #1a1d26; padding: 8px 12px; border-radius: 6px; font-family: monospace; font-size: 12px; color: #e6e7eb; }
+        .recent-visits { max-height: 400px; overflow-y: auto; }
+        .visit-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #2a3142; }
+        .visit-item:last-child { border-bottom: none; }
+        .visit-info { flex: 1; }
+        .visit-ip { font-family: monospace; color: #1db954; font-weight: 600; }
+        .visit-page { color: #98a2b3; font-size: 14px; }
+        .visit-time { color: #6b7280; font-size: 12px; }
+        .refresh-btn { background: #1db954; color: #0b0d12; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-bottom: 24px; }
+        .refresh-btn:hover { background: #1ed760; }
+        .loading { text-align: center; color: #98a2b3; padding: 40px; }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <h1>IP Analytics Dashboard</h1>
+        <button class="refresh-btn" onclick="loadData()">Refresh Data</button>
+        
+        <div id="loading" class="loading">Loading analytics data...</div>
+        
+        <div id="content" style="display: none;">
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number" id="total-visits">0</div>
+                    <div class="stat-label">Total Visits</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="unique-ips">0</div>
+                    <div class="stat-label">Unique IPs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="most-visited-page">-</div>
+                    <div class="stat-label">Most Visited Page</div>
+                </div>
+            </div>
+
+            <!-- Unique IPs List -->
+            <div class="data-section">
+                <h3>Unique IP Addresses</h3>
+                <div class="ip-list" id="ip-list"></div>
+            </div>
+
+            <!-- Page Statistics -->
+            <div class="data-section">
+                <h3>Page Visit Statistics</h3>
+                <div id="page-stats"></div>
+            </div>
+
+            <!-- Recent Visits -->
+            <div class="data-section">
+                <h3>Recent Visits (Last 10)</h3>
+                <div class="recent-visits" id="recent-visits"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadData() {
+            try {
+                const response = await fetch('/api/view-ips');
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayData(data);
+                } else {
+                    console.error('Failed to load data:', data.error);
+                }
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+        }
+
+        function displayData(data) {
+            // Hide loading, show content
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('content').style.display = 'block';
+
+            // Update statistics
+            document.getElementById('total-visits').textContent = data.stats.totalVisits;
+            document.getElementById('unique-ips').textContent = data.stats.uniqueIPs;
+            
+            // Find most visited page
+            const mostVisitedPage = Object.entries(data.stats.pageStats)
+                .sort(([,a], [,b]) => b - a)[0];
+            document.getElementById('most-visited-page').textContent = 
+                mostVisitedPage ? `${mostVisitedPage[0]} (${mostVisitedPage[1]})` : '-';
+
+            // Display unique IPs
+            const ipList = document.getElementById('ip-list');
+            ipList.innerHTML = data.stats.uniqueIPList
+                .map(ip => `<div class="ip-item">${ip}</div>`)
+                .join('');
+
+            // Display page statistics
+            const pageStats = document.getElementById('page-stats');
+            pageStats.innerHTML = Object.entries(data.stats.pageStats)
+                .sort(([,a], [,b]) => b - a)
+                .map(([page, count]) => `
+                    <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #2a3142;">
+                        <span style="color: #e6e7eb;">${page}</span>
+                        <span style="color: #1db954; font-weight: 600;">${count}</span>
+                    </div>
+                `).join('');
+
+            // Display recent visits
+            const recentVisits = document.getElementById('recent-visits');
+            recentVisits.innerHTML = data.recentVisits
+                .map(visit => `
+                    <div class="visit-item">
+                        <div class="visit-info">
+                            <div class="visit-ip">${visit.ip}</div>
+                            <div class="visit-page">${visit.page}</div>
+                        </div>
+                        <div class="visit-time">${new Date(visit.timestamp).toLocaleString()}</div>
+                    </div>
+                `).join('');
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', loadData);
+    </script>
+</body>
+</html>

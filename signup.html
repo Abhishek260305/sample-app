@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SpotiClone • Sign Up</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script src="thrivestack.development.min.js" api-key="Xj4t169O/TzmOdqGhZfq4sNggN/2SuQYu4kX7gaZ+W8=" 
+    source="marketing,product">
+    </script>
+    <script src="https://cdn.amplitude.com/script/c0ebb0676c09983f8c2dc8153226e5b0.js"></script><script>window.amplitude.add(window.sessionReplay.plugin({sampleRate: 1}));window.amplitude.init('c0ebb0676c09983f8c2dc8153226e5b0', {"fetchRemoteConfig":true,"autocapture":true});</script>
+    <link rel="stylesheet" href="css/styles.css" />
+    <style>
+      .signup-wrap { max-width: 560px; margin: 64px auto; padding: 24px; background: #0f1116; border: 1px solid #1d2230; border-radius: 12px; }
+      .signup-wrap h1 { margin: 0 0 16px; font-size: 28px; }
+      .signup-wrap p { color: #98a2b3; margin: 0 0 24px; }
+      .form-row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+      .form-row label { font-weight: 500; }
+      .form-row input { padding: 10px 12px; border-radius: 8px; border: 1px solid #2a3142; background: #0b0d12; color: #e6e7eb; }
+      .btn.primary { padding: 10px 16px; border: 0; border-radius: 8px; background: #1db954; color: #0b0d12; font-weight: 600; cursor: pointer; }
+    </style>
+    <script src="https://cdn.amplitude.com/libs/analytics-browser-2.11.1-min.js.gz"></script><script src="https://cdn.amplitude.com/libs/plugin-session-replay-browser-1.8.0-min.js.gz"></script><script>window.amplitude.add(window.sessionReplay.plugin({sampleRate: 1}));window.amplitude.init('c0ebb0676c09983f8c2dc8153226e5b0', {"autocapture":{"elementInteractions":true}});</script>
+  </head>
+  <body data-page="signup">
+    <aside class="sidebar">
+      <div class="brand">SpotiClone</div>
+      <nav class="nav">
+        <a class="nav-link" href="index.html">Home</a>
+        <a class="nav-link" href="artists.html">Artists</a>
+        <a class="nav-link" href="albums.html">Albums</a>
+        <a class="nav-link" href="playlists.html">Playlists</a>
+        <a class="nav-link" href="search.html">Search</a>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="page-title">Sign Up</div>
+      </header>
+
+      <section class="section">
+        <div class="signup-wrap">
+          <h1>Create your account</h1>
+          <p>Join SpotiClone to save tracks and build your playlists.</p>
+          <form id="signup-form" method="GET" action="signup-confirmation.html">
+            <div class="form-row">
+              <label for="user_name">Name</label>
+              <input id="user_name" name="user_name" type="text" placeholder="John Doe" required />
+            </div>
+            <div class="form-row">
+              <label for="user_email">Email</label>
+              <input id="user_email" name="user_email" type="email" placeholder="john.doe@acme.xyz" required />
+            </div>
+            <input type="hidden" name="utm_campaign" />
+            <input type="hidden" name="utm_medium" />
+            <input type="hidden" name="utm_source" />
+            <input type="hidden" name="utm_term" />
+            <button class="btn primary" type="submit">Sign Up</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', () => {
+        const params = new URLSearchParams(location.search);
+        const utmKeys = ['utm_campaign', 'utm_medium', 'utm_source', 'utm_term'];
+        utmKeys.forEach((key) => {
+          const input = document.querySelector(`input[name="${key}"]`);
+          if (input) input.value = params.get(key) || '';
+        });
+        const form = document.getElementById('signup-form');
+        form?.addEventListener('submit', () => {
+          try { window.Analytics?.event?.('button_click', { component: 'signup_submit', action: 'submit' }); } catch {}
+        });
+      });
+    </script>
+    <script src="js/app.js"></script>
+  </body>
+  </html>
+
+
